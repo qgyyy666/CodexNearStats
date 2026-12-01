@@ -1,0 +1,33 @@
+# Local builds, release archives and test output
+/CodexNearStats.exe
+/runtime-hashes.json
+/dist/
+/build/
+/work/
+/qa/
+/diagnostics/
+**/bin/
+**/obj/
+**/qa/
+**/__pycache__/
+*.pyc
+*.pdb
+*.zip
+*.tmp
+*.user
+.vs/
+
+# Local Codex / GitHub material has no place in the source repository
+.codex/
+.env
+.env.*
+*.jsonl
+*.jsonl.zst
+*.sqlite
+*.sqlite3
+*.db
+*.db-wal
+*.db-shm
+/tests/reasonlive/
+/tests/reasonproof/
+/docs/1.2-实机界面/
