@@ -1,63 +1,63 @@
-# CodexNearStats
+<p align="right"><strong>简体中文</strong> · <a href="https://github.com/qgyyy666/CodexNearStats/blob/main/README.en.md" lang="en">English</a></p>
 
-Windows 上的 Codex 桌面对话用量助手。将鼠标停在原生上下文圆环旁的三条竖线上，就能看到**当前对话**用了多少上下文、本轮产生了多少推理 Token，以及缓存命中情况。切换对话后，助手会重新核对归属。需要逐轮、逐请求或逐智能体查看时，从 Windows 通知区域打开明细窗口。
+<h1 align="center">CodexNearStats</h1>
 
-An independent, offline Windows companion for Codex Desktop. Hover beside the native context ring for local token and reasoning statistics. Open the tray window to inspect turns, usage receipts, and agent activity.
+<p align="center"><strong>无需修改 Codex 客户端，在输入框旁查看 Token 用量。</strong><br>
+悬停看本轮推理、剩余上下文和缓存命中率，切换对话时自动跟随。</p>
 
-<img src="docs/images/hover-light.png" width="360" alt="使用合成用量绘制的悬停卡，含本轮推理、上下文和缓存统计">
+<p align="center"><a href="https://github.com/qgyyy666/CodexNearStats/releases/latest"><strong>下载 Windows x64 版</strong></a> &nbsp;·&nbsp; <a href="https://github.com/qgyyy666/CodexNearStats/releases">发行记录</a> &nbsp;·&nbsp; <a href="LICENSE">MIT 许可证</a></p>
 
-*界面示例使用合成数据。*
+<p align="center"><a href="docs/images/hover-light.png"><img src="docs/images/hover-light.png" width="830" alt="Codex 输入区位置示意和助手绘制的悬停卡。将鼠标移到原生圆环旁的三条竖线上，即可查看当前对话用量。"></a></p>
 
-## 开始使用
+*输入区为位置示意，统计卡由程序使用合成数据绘制。6 次有用量回执的请求合计产生 12,384 个推理 Token，占 17,650 个输出 Token 的 70.2%。*
 
-1. 从 [GitHub Releases](https://github.com/qgyyy666/CodexNearStats/releases/latest) 下载 Windows x64 发行包，完整解压到自己的本地文件夹。
-2. 打开 Codex 桌面客户端，进入一段已经产生本地用量记录的对话，再双击解压目录中的 `CodexNearStats.exe`。
-3. 鼠标在圆环旁的三条竖线上停留约四分之一秒即可展开，移开后收起。浮层可点击穿透，打字和点击继续交给下方的 Codex 窗口。
-4. 双击 Windows 通知区域的 **CodexNearStats**，或从它的右键菜单选择 **打开推理统计明细**。窗口显示统计概览、轮次趋势、请求与用量、智能体及完整历史。
+## 为什么无需给 Codex 打补丁
 
-运行环境为 Windows x64、.NET Framework 4.8、当前用户安装的官方 Codex 桌面应用，以及该对话的本地会话记录。仅有远端记录的对话可能无法确认归属。日常运行使用系统组件与随包提供的 Zstandard 解码库。
+**图标和悬停卡都由助手自己的 Windows 进程绘制。** 助手用 Windows UI Automation 定位输入区，核对当前对话后只读访问本地记录。整个过程无需修改 Codex 的程序文件或配置，也无需注入进程或代理模型请求。鼠标点击可以穿过浮层，键盘焦点留在 Codex。
 
-### 随 Codex 启动与卸载
+| 操作 | CodexNearStats | 直接改写客户端资源的内嵌补丁 |
+| --- | --- | --- |
+| 安装 | 助手在独立目录运行，使用普通用户权限。 | 把统计界面写入客户端资源，例如 `app.asar`。 |
+| Codex 更新 | 照常升级，无需重打补丁。助手复查窗口和日志，兼容即可继续工作。 | 更新可能替换已修改的资源，需要重新核对或应用补丁。 |
+| 停用 | 退出助手即可，对话继续运行。 | 要恢复官方文件，需要撤销相应的资源改动。 |
 
-便携模式可直接启动。希望下次打开 Codex 时自动显示，可在解压目录用普通用户的 PowerShell 运行安装脚本。
+助手离线运行，无需 API Key，也没有额外模型调用或遥测。遇到无法确认的对话，会撤下旧数字。找不到安全位置或无法核实点击穿透时，浮层会自动收起。
 
-```powershell
-.\Install.ps1
-```
+## 快速开始
 
-脚本为当前用户登记 Codex 应用激活事件，并输出实际安装目录。新装优先使用可写的 `D:\APP\CodexNearStats`，也支持 `%LOCALAPPDATA%\Programs\CodexNearStats`。日常仍从原入口启动 Codex。可在已安装版本目录查看助手状态或从命令行打开明细。
+需要 **Windows x64、.NET Framework 4.8** 和已安装的官方 Codex 桌面应用。
 
-```powershell
-.\scripts\Status.ps1
-.\CodexNearStats.exe --details
-```
+1. 在发行页下载名称以 `-windows-x64.zip` 结尾的文件，并完整解压。
+2. 打开 Codex，进入一段已产生本地用量记录的对话，再双击 `CodexNearStats.exe`。
+3. 在原生上下文圆环旁的**三条竖线**上停留约 ¼ 秒即可展开。要追查某一轮或某一次请求，双击 **Windows 通知区域的 CodexNearStats 图标**。
 
-暂时退出可运行 `.\CodexNearStats.exe --stop`。使用过安装脚本时，从**已安装版本目录**运行 `.\Remove.ps1`，也可加 `-RemoveDiagnostics` 清理助手自己的诊断文件。便携模式退出后即可删除解压目录。
+<details>
+<summary>随 Codex 启动、检查状态与卸载</summary>
 
-## 能看到什么
+在解压目录用普通用户的 PowerShell 运行 `.\Install.ps1`，即可登记随 Codex 启动的任务。脚本会返回安装位置，新装优先使用可写的 `D:\APP\CodexNearStats`，也支持 `%LOCALAPPDATA%\Programs\CodexNearStats`。
 
-| 查看范围 | 指标 |
+在安装目录运行 `.\scripts\Status.ps1` 查看状态，或用 `.\CodexNearStats.exe --details` 打开明细。临时退出使用 `.\CodexNearStats.exe --stop`。卸载已安装版本使用 `.\Remove.ps1`，加 `-RemoveDiagnostics` 可同时清除助手自己的诊断文件。便携模式退出后即可删除解压目录。
+
+</details>
+
+## 从一轮任务追到每次请求
+
+在托盘明细的**轮次趋势**页，每根柱代表一轮，“×”表示缺少读数。双击图表下方的某一行，打开该轮概览。再切到**请求与用量**或**智能体**，即可查看这轮包含的请求和各智能体的用量。
+
+<p align="center"><a href="docs/images/turn-trend-dark.png"><img src="docs/images/turn-trend-dark.png" width="830" alt="深色轮次趋势窗口，显示合成对话中各轮的推理量、缺失读数和所选轮次。"></a></p>
+
+| 读数 | 如何理解 |
 | --- | --- |
-| 当前上下文 | 原生圆环读数、最近可核实的已用与可用 Token、有效容量、压缩次数和可见内容构成估算 |
-| 模型与推理 | 线程选择、轮次设置、日志明示的请求控制及其来源，支持混合或未知状态 |
-| 一轮任务 | 推理、输出、非推理输出、推理占比、已回报请求数、单请求均值和峰值 |
-| 一次请求 | 能关联到该线程和响应的用量回执，按时间查看。旧格式只能证明一次用量变化时显示为“用量事件” |
-| 多智能体 | 有可靠父子与根轮关联的主、子智能体独立用量、执行状态和已观测合计 |
-| 会话累计 | 输入、输出、其中的推理、缓存命中和未命中输入，以及按输入量加权的缓存命中率 |
+| 推理与请求 | 推理 Token 已包含在输出中。一轮可有多次请求。只有能关联独立响应的用量回执才计入请求数，仅能核实用量变化时列为“用量事件”。 |
+| 上下文与缓存 | 上下文反映最近可核实的窗口快照，可见构成用 `≈` 标记估算。累计缓存命中率为**合计命中输入 ÷ 合计输入**。 |
+| 模型与智能体 | 模型、推理档和速度均标明证据来自哪一层设置或回执。子智能体按明确的父子关系和轮次归属汇总。缺失字段显示为 `—`。 |
 
-推理 Token 已包含在输出中，缓存命中 Token 已包含在输入中。上下文分类带有估算标记。服务器未公开的实际推理预算、完整系统提示和未记录的请求边界会保留为未知。推理 Token 用来比较已记录的资源投入，回答质量需要结合具体任务判断。[统计口径与可观测边界](docs/metrics.md)
+构成估算在内存中处理日志中可见的内容。服务器内部推理预算无法从这些记录独立验证。[统计口径与数据边界](docs/metrics.md)
 
-<img src="docs/images/turn-trend-dark.png" width="600" alt="使用合成轮次记录显示的深色推理趋势明细窗口">
+<details>
+<summary>从源码构建、测试和打包</summary>
 
-## 只读与兼容性
-
-助手作为独立进程运行。它通过 Windows UI Automation 核对前台窗口、输入区和圆环，通过本机视图事件、线程目录和共享只读文件句柄核对当前线程，再增量读取关联日志。计算可见构成时，会在内存中处理日志已有的内容；诊断文件仅保存时间、版本、受影响区域和固定状态码。运行时离线，无遥测和模型调用。
-
-客户端更新后会重新检测这些能力，版本号用于身份核对和诊断。线程不确定时先撤下旧数字，位置或点透无法核实时隐藏图标，缺少的计量字段显示为“—”。新对话尚无圆环、Codex 失焦或最小化时，图标也会暂时收起。
-
-## 从源码构建
-
-在 Windows x64 的 PowerShell 中运行。构建脚本使用系统的 .NET Framework x64 C# 编译器和 Windows UI Automation 类型库。
+在 Windows x64 的 PowerShell 中从仓库根目录运行。构建使用 .NET Framework 的 x64 C# 编译器和 Windows UI Automation 类型库，完整回归另需 Python 3。
 
 ```powershell
 .\scripts\Build.ps1
@@ -65,8 +65,8 @@ An independent, offline Windows companion for Codex Desktop. Hover beside the na
 .\scripts\Package.ps1 -SkipBuild
 ```
 
-完整回归另需 Python 3，使用合成会话和隔离的 Windows 测试桌面。`src/core` 负责读取与计量，`src/nearby` 负责窗口、线程归属和浮层，`src/host` 负责生命周期、托盘和明细窗口。构建及打包产物保留在本地。[测试场景](https://github.com/qgyyy666/CodexNearStats/blob/v1.2.0/tests/reasoning/README.md)
+测试使用合成会话和隔离的 Windows 测试桌面。[查看测试场景](https://github.com/qgyyy666/CodexNearStats/blob/main/tests/reasoning/README.md)
 
-## 许可证
+</details>
 
-项目自有代码使用 MIT 许可证。发行包附带的 Zstandard 1.6.0 保留上游的 BSD 许可证及组件声明。[MIT 许可证](LICENSE) · [Zstandard 许可证](vendor/zstd/LICENSE) · [第三方声明与来源](vendor/zstd/NOTICE.txt)
+项目自有代码采用 MIT 许可证。随包提供的 Zstandard 保留上游的 BSD 许可和组件声明。[MIT](LICENSE) · [Zstandard 许可证](vendor/zstd/LICENSE) · [第三方声明](vendor/zstd/NOTICE.txt)
